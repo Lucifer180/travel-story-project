@@ -1,0 +1,49 @@
+# Render Blueprint for the backend API (https://render.com/docs/blueprint-spec)
+# In Render: New > Blueprint > pick this repo. Values marked sync: false are
+# asked for once when the Blueprint is created; set them in the dashboard later.
+#
+# Deploys are triggered by the GitHub Actions pipeline (.github/workflows/ci.yml)
+# after the tests pass, so Render's own auto-deploy on every commit is off.
+
+services:
+  - type: web
+    name: travel-story-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Signs login tokens; Render generates a random value
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      # MongoDB Atlas connection string
+      - key: MONGODB_URI
+        sync: false
+      # Comma-separated emails that become admins
+      - key: ADMIN_EMAILS
+        sync: false
+      # This service's own public URL, e.g. https://travel-story-api.onrender.com
+      # (used when building image URLs for uploaded photos)
+      - key: BASE_URL
+        sync: false
+      # The GitHub Pages URL, e.g. https://<user>.github.io/travel-story-project
+      # (password reset emails link here)
+      - key: FRONTEND_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_EMAIL
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

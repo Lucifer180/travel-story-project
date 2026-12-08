@@ -4,6 +4,7 @@ import { MdDeleteOutline, MdLinkOff, MdUpdate } from "react-icons/md";
 import { toast } from 'react-toastify';
 import { shareStory, unshareStory } from '../../api/stories.api';
 import { usePermission } from '../../store/usePermission';
+import { appUrl } from '../../utils/constants';
 import { useStoryStore } from '../../store/useStoryStore';
 import DownloadBookButton from '../book/export/DownloadBookButton';
 import ShareBookMenu from '../book/export/ShareBookMenu';
@@ -15,7 +16,7 @@ const ViewTravelStory = ({storyInfo,onClose,onEditClick,onDeleteClick}) => {
   const canDelete=usePermission('deleteStories');
   const canShare=usePermission('shareStories');
 
-  const shareUrl=shareId?`${window.location.origin}/shared/${shareId}`:null;
+  const shareUrl=shareId?appUrl(`/shared/${shareId}`):null;
 
   // Creates the public link the first time someone shares the story.
   const ensureShareUrl=async()=>{
@@ -23,7 +24,7 @@ const ViewTravelStory = ({storyInfo,onClose,onEditClick,onDeleteClick}) => {
     try {
       const response=await shareStory(storyInfo._id);
       setShareId(response.data.shareId);
-      return `${window.location.origin}/shared/${response.data.shareId}`;
+      return appUrl(`/shared/${response.data.shareId}`);
     } catch (error) {
       toast.error("Failed to create share link");
       throw error;
