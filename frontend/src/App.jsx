@@ -10,6 +10,7 @@ import Signup from './pages/auth/SignUp'
 import Home from './pages/dashboard/Home'
 import SharedStory from './pages/shared/SharedStory'
 import { useAuthStore } from './store/useAuthStore'
+import { APP_BASE_PATH } from './utils/constants'
 
 const theme={
   token:{
@@ -26,7 +27,7 @@ const App = () => {
         <WaveGridBackground colorBase='#ffffff' colorHigh='#05B6D3'/>
       </div>
       <div className='relative z-[1]'>
-        <Router>
+        <Router basename={APP_BASE_PATH || '/'}>
           <Routes>
 
             <Route path='/' exact element={<Root/>}/>

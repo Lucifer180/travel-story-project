@@ -21,6 +21,7 @@ A full-stack **MERN travel journal**. Write about the places you've been, attach
 - [AI features](#ai-features)
 - [Security](#security)
 - [Getting started](#getting-started)
+- [CI and deployment](#ci-and-deployment)
 - [Project structure](#project-structure)
 - [Roadmap](#roadmap)
 
@@ -284,6 +285,43 @@ npm install
 cp .env.example .env     # VITE_API_URL=http://localhost:8001
 npm run dev              # http://localhost:5173
 ```
+
+---
+
+## CI and deployment
+
+The pipeline is [.github/workflows/ci.yml](.github/workflows/ci.yml). It runs on every push and pull request:
+
+| Job | What it does |
+|---|---|
+| Frontend build | `npm ci`, lint (reported, not blocking yet), production build for GitHub Pages |
+| Backend smoke test | Starts the API against a throwaway MongoDB and checks login, the admin routes, a permission 403 and disabled accounts |
+| Deploy frontend | Only on `main`, after both pass: publishes `frontend/dist` to GitHub Pages |
+| Deploy backend | Only on `main`, after both pass: calls the Render deploy hook |
+
+The frontend is served from `https://<user>.github.io/<repo>/`. The build sets `VITE_BASE_PATH=/<repo>/` so assets and routes work under that path, and copies `index.html` to `404.html` so refreshing a page like `/dashboard` still loads the app.
+
+### One-time setup
+
+**1. Backend on Render**
+
+1. Create a MongoDB Atlas cluster and allow connections from anywhere (`0.0.0.0/0`), since Render's outgoing IPs change.
+2. In Render: **New > Blueprint**, pick this repository. It reads [render.yaml](render.yaml) and asks for the secret values: `MONGODB_URI`, `ADMIN_EMAILS`, `BASE_URL` (the service's own URL, e.g. `https://travel-story-api.onrender.com`), `FRONTEND_URL` (the GitHub Pages URL), `GROQ_API_KEY` and the SMTP settings. `ACCESS_TOKEN_SECRET` is generated for you.
+3. In the service's **Settings > Deploy Hook**, copy the hook URL.
+
+**2. GitHub**
+
+1. **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+2. **Settings > Secrets and variables > Actions**:
+   - Variable `VITE_API_URL` = the Render URL, e.g. `https://travel-story-api.onrender.com` (no trailing slash)
+   - Secret `RENDER_DEPLOY_HOOK_URL` = the deploy hook URL from Render
+3. Push to `main` (or run the workflow from the **Actions** tab).
+
+**Things to know**
+
+- Render's free plan sleeps after 15 minutes without traffic; the first request after that takes about a minute.
+- Render's disk is temporary: photos uploaded to `backend/uploads` are lost when the service restarts or redeploys. For lasting photos, add a Render persistent disk (paid) or move uploads to object storage such as Cloudinary or S3.
+- If you change `VITE_API_URL`, re-run the workflow: the value is built into the frontend.
 
 ---
 
