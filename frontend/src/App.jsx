@@ -2,6 +2,7 @@ import { ConfigProvider } from 'antd'
 import React from 'react'
 import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import WaveGridBackground from './components/three/WaveGridBackground'
+import AdminUsers from './pages/admin/AdminUsers'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import Login from './pages/auth/Login'
 import ResetPassword from './pages/auth/ResetPassword'
@@ -35,6 +36,7 @@ const App = () => {
             <Route path='/forgot-password' element={<ForgotPassword/>}/>
             <Route path='/reset-password/:token' element={<ResetPassword/>}/>
             <Route path='/shared/:shareId' element={<SharedStory/>}/>
+            <Route path='/admin' element={<AdminUsers/>}/>
           </Routes>
         </Router>
       </div>

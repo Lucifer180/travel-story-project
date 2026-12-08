@@ -8,6 +8,7 @@ import { polishStory as polishStoryApi } from '../../api/ai.api';
 import { addStory, editStory } from '../../api/stories.api';
 import { deleteImage, uploadImage } from '../../api/upload.api';
 import DateSelector from '../common/DateSelector';
+import { usePermission } from '../../store/usePermission';
 import { useStoryStore } from '../../store/useStoryStore';
 import ImageSelector from '../common/ImageSelector';
 import TagInput from '../common/TagInput';
@@ -21,6 +22,7 @@ const isHttpUrl=(value)=>{
 };
 const AddEditTravelStory = ({storyInfo,type,onClose}) => {
   const getAllTravelStories=useStoryStore((s)=>s.refresh);
+  const canUseAI=usePermission('useAI');
   const [visitedDate,setVisitedDate]=useState(storyInfo?.visitedDate||null);
   const [title,setTitle]=useState(storyInfo?.title||"");
   const [story,setStory]=useState(storyInfo?.story||"");
@@ -244,9 +246,11 @@ const AddEditTravelStory = ({storyInfo,type,onClose}) => {
       <label className="input-label">
         STORY
       </label>
+      {canUseAI&&(
       <button type="button" className="btn-small" onClick={handlePolishStory} disabled={isPolishing}>
         {isPolishing?"POLISHING...":"✨ POLISH WITH AI"}
       </button>
+      )}
     </div>
     <textarea type="text" className='text-sm text-slate-950 outline-none bg-slate-50
      p-2'
