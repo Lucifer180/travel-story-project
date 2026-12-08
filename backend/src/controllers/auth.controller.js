@@ -5,6 +5,9 @@ const config = require("../config");
 const publicUser = require("../lib/publicUser");
 
 function signToken(userId) {
+    if (!config.jwtSecret) {
+        throw new Error("ACCESS_TOKEN_SECRET is not set in backend/.env - add it and restart the server");
+    }
     return jwt.sign({ userId }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
 }
 

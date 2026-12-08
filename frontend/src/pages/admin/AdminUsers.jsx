@@ -157,7 +157,7 @@ const AdminUsers = () => {
           value={user.role}
           size='small'
           className='w-24'
-          disabled={savingId === user._id || user.lockedAdmin}
+          disabled={savingId === user._id || user.lockedAdmin || user._id === me?._id}
           onChange={(role) => save(user, { role }, `${user.fullName} is now ${role === 'admin' ? 'an admin' : 'a user'}`)}
           options={[{ value: 'user', label: 'User' }, { value: 'admin', label: 'Admin' }]}
         />
