@@ -103,7 +103,7 @@ export const useStoryStore = create((set, get) => ({
             }
         } catch (error) {
             console.error('Error updating story:', error);
-            toast.error('An error occurred while updating the story. Please try again.');
+            toast.error(error.response?.data?.message || 'An error occurred while updating the story. Please try again.');
         }
         return null;
     },
@@ -143,7 +143,7 @@ export const useStoryStore = create((set, get) => ({
             }
         } catch (error) {
             console.log(error.message);
-            toast.error('Failed to delete story');
+            toast.error(error.response?.data?.message || 'Failed to delete story');
         }
         return false;
     },

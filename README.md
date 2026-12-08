@@ -37,9 +37,8 @@ A full-stack **MERN travel journal**. Write about the places you've been, attach
 - **Favourites**: pin your best trips to the top.
 - **Public sharing**: create or revoke a read-only link for any story.
 - **AI**: destination ideas based on your past trips, and one-click story polishing (Groq).
+- **Admin and permissions**: emails listed in `ADMIN_EMAILS` become admins. Admins get an Admin page to see every user, change roles (admin/user), turn individual permissions on or off, edit names and emails, disable accounts, and delete users with their stories.
 - **Animated 3D background and book showcase**, built with three.js.
-
-> **Note:** forgot-password and PDF export are on the `feature/forgot-password-and-pdf` branch and arrive on `main` when it's merged.
 
 ---
 
@@ -190,6 +189,19 @@ Base URL: `http://localhost:8001`. 🔒 means the route needs `Authorization: Be
 | GET | `/health` | Server, database state and whether AI is configured |
 | GET | `/uploads/*`, `/assets/*` | Static images |
 
+### Admin (admins only)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/admin/permissions` 🔒 | The roles and the permission list with descriptions |
+| GET | `/admin/users` 🔒 | Every user with role, permissions, status and story count |
+| PATCH | `/admin/users/:id` 🔒 | Any of `{fullName, email, role, isActive, permissions: {key: bool}}` |
+| DELETE | `/admin/users/:id` 🔒 | Delete the user, their stories and photos |
+
+**Permissions** (per user, all on by default; admins always have all of them): `createStories`, `editStories` (edit, photos, favourites), `deleteStories`, `shareStories`, `uploadImages`, `useAI`. A route the user isn't allowed to use answers `403`. A disabled account can't log in, and its open sessions stop working at once.
+
+Safety rules: you can't demote, disable or delete yourself; there is always at least one active admin; admins listed in `ADMIN_EMAILS` can only be changed in `.env`.
+
 ---
 
 ## The story book
@@ -257,6 +269,7 @@ npm run dev              # nodemon, http://localhost:8001
 | `GROQ_API_KEY` | | Enables the AI features |
 | `GROQ_MODEL` | | Defaults to `llama-3.3-70b-versatile` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_EMAIL`, `SMTP_PASSWORD`, `SMTP_FROM` | | Reset emails. Without them, reset links are printed to the console. |
+| `ADMIN_EMAILS` | | Comma-separated emails that become admins when they sign up or log in |
 | `PORT` | | Defaults to `8001` |
 | `BASE_URL` | | Public URL used to build image links (default `http://localhost:PORT`) |
 | `FRONTEND_URL` | | Where reset links point (default `http://localhost:5173`) |

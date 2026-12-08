@@ -3,6 +3,7 @@ import { IoMdClose } from "react-icons/io";
 import { MdDeleteOutline, MdLinkOff, MdUpdate } from "react-icons/md";
 import { toast } from 'react-toastify';
 import { shareStory, unshareStory } from '../../api/stories.api';
+import { usePermission } from '../../store/usePermission';
 import { useStoryStore } from '../../store/useStoryStore';
 import DownloadBookButton from '../book/export/DownloadBookButton';
 import ShareBookMenu from '../book/export/ShareBookMenu';
@@ -10,6 +11,9 @@ import StoryBook from '../book/StoryBook';
 const ViewTravelStory = ({storyInfo,onClose,onEditClick,onDeleteClick}) => {
   const [shareId,setShareId]=useState(storyInfo?.shareId||null);
   const savePhotos=useStoryStore((s)=>s.savePhotos);
+  const canEdit=usePermission('editStories');
+  const canDelete=usePermission('deleteStories');
+  const canShare=usePermission('shareStories');
 
   const shareUrl=shareId?`${window.location.origin}/shared/${shareId}`:null;
 
@@ -42,12 +46,14 @@ const ViewTravelStory = ({storyInfo,onClose,onEditClick,onDeleteClick}) => {
                         story={storyInfo}
                         shareUrl={shareUrl}
                       />
+                      {canShare&&(
                       <ShareBookMenu
                         story={storyInfo}
                         shareUrl={shareUrl}
                         ensureShareUrl={ensureShareUrl}
                       />
-                      {shareId&&(
+                      )}
+                      {canShare&&shareId&&(
                       <button className="btn-small btn-delete" onClick={handleUnshare} title="Disable the public link">
                       <MdLinkOff
                       className='text-lg'
@@ -55,18 +61,22 @@ const ViewTravelStory = ({storyInfo,onClose,onEditClick,onDeleteClick}) => {
                       UNSHARE
                       </button>
                       )}
+                      {canEdit&&(
                       <button className="btn-small" onClick={onEditClick}>
                       <MdUpdate
                       className='text-lg'
                       />
                       UPDATE STORY
                       </button>
+                      )}
+                      {canDelete&&(
                       <button className="btn-small btn-delete" onClick={onDeleteClick}>
                       <MdDeleteOutline 
                       className='text-lg '
                       />
                       Delete 
                       </button>
+                      )}
                     <button onClick={onClose}>
                     <IoMdClose className='text-xl text-slate-400' />
                     </button>
@@ -77,7 +87,7 @@ const ViewTravelStory = ({storyInfo,onClose,onEditClick,onDeleteClick}) => {
             <StoryBook
               story={storyInfo}
               shareUrl={shareUrl}
-              onAddDriveLink={onEditClick}
+              onAddDriveLink={canEdit?onEditClick:undefined}
               onSavePhotos={savePhotos}
             />
           )}
