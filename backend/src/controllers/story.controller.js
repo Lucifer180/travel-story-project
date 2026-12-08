@@ -313,4 +313,5 @@ module.exports = {
     shareStory,
     unshareStory,
     getSharedStory,
+    removeImageFile,
 };

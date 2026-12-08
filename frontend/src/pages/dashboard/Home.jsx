@@ -17,6 +17,7 @@ import StoryShowcase from '../../components/story/StoryShowcase';
 import ViewTravelStory from '../../components/story/ViewTravelStory';
 import dayjs from '../../lib/dayjs';
 import { useAuthStore } from '../../store/useAuthStore';
+import { usePermission } from '../../store/usePermission';
 import { useStoryStore } from '../../store/useStoryStore';
 import { useUIStore } from '../../store/useUIStore';
 import { getEmptyCardImg, getEmptyCardMessage } from '../../utils/helper';
@@ -32,6 +33,8 @@ const modalStyle={
 const Home = () => {
   const navigate = useNavigate();
   const fetchUser = useAuthStore((s)=>s.fetchUser);
+  const canCreate = usePermission('createStories');
+  const canUseAI = usePermission('useAI');
 
   const allStories = useStoryStore((s)=>s.stories);
   const loading = useStoryStore((s)=>s.loading);
@@ -161,15 +164,19 @@ const Home = () => {
      >
       {ideasOpen&&<TravelIdeas onClose={()=>setIdeasOpen(false)}/>}
      </Modal>
+     {canUseAI&&(
      <button className='w-16 h-16 flex justify-center items-center rounded-full bg-primary hover:bg-cyan-400 fixed right-10 bottom-[184px] z-20' title="AI travel ideas" onClick={()=>setIdeasOpen(true)}>
       <span className='text-[24px]'>✨</span>
      </button>
+     )}
      <button className='w-16 h-16 flex justify-center rounded-full bg-primary hover:bg-cyan-400 fixed right-10 bottom-28 z-20' title="Map of your travels" onClick={()=>setMapOpen(true)}>
       <FaMapMarkedAlt className='text-[28px] text-white mt-4'/>
      </button>
+     {canCreate&&(
      <button className='w-16 h-16 flex justify-center rounded-full bg-primary hover:bg-cyan-400 fixed right-10 bottom-10 z-20' title="Add a story" onClick={openAddStory}>
       <IoMdAdd className='text-[32px] text-white mt-4'/>
      </button>
+     )}
 <TravelSearch/>
 <ToastContainer className=""/>
     <Footer />

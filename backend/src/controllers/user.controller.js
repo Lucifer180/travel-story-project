@@ -1,16 +1,15 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/user.model");
+const publicUser = require("../lib/publicUser");
 
 // GET /get-user
 async function getUser(req, res) {
     const { userId } = req.user;
     // never send password or reset-token hashes to the client
-    const isUser = await User.findOne({ _id: userId }).select(
-        "-password -resetPasswordTokenHash -resetPasswordExpires -resetPasswordRequestedAt",
-    );
+    const isUser = await User.findById(userId);
     if (!isUser) return res.sendStatus(401);
 
-    return res.json({ user: isUser, message: "" });
+    return res.json({ user: publicUser(isUser), message: "" });
 }
 
 // PUT /update-profile
@@ -27,7 +26,7 @@ async function updateProfile(req, res) {
 
     res.status(200).json({
         error: false,
-        user: { fullName: user.fullName, email: user.email },
+        user: publicUser(user),
         message: "Profile updated successfully",
     });
 }

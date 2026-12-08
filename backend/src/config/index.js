@@ -39,6 +39,13 @@ const config = {
 
     passwordResetTtlMinutes: 30,
 
+    // Accounts with these emails are made admins when they sign up or log in.
+    // Comma-separated, e.g. ADMIN_EMAILS=you@example.com,other@example.com
+    adminEmails: (process.env.ADMIN_EMAILS || "")
+        .split(",")
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean),
+
     ai: {
         apiKey: process.env.GROQ_API_KEY,
         baseURL: "https://api.groq.com/openai/v1",
